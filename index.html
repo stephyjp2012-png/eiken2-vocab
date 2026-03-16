@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英検2級 単語帳 | Eiken Grade 2 Vocabulary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e11;
+    --bg2: #16161c;
+    --bg3: #1e1e27;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --text2: #9896a0;
+    --text3: #5c5a66;
+    --accent: #c8a96e;
+    --accent2: #e8c98e;
+    --green: #4caf84;
+    --green-bg: rgba(76,175,132,0.12);
+    --red: #e05c5c;
+    --red-bg: rgba(224,92,92,0.12);
+    --blue: #6a9fd8;
+    --blue-bg: rgba(106,159,216,0.1);
+    --r: 10px;
+    --r2: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BACKGROUND TEXTURE ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(200,169,110,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 90%, rgba(106,159,216,0.05) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* ─── HEADER ─── */
+  header {
+    padding: 48px 0 36px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(200,169,110,0.1);
+    border: 1px solid rgba(200,169,110,0.25);
+    border-radius: 50px;
+    padding: 5px 14px 5px 10px;
+    font-size: 12px; font-weight: 500;
+    color: var(--accent); letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+  .logo-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; }
+  h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 600; color: var(--text);
+    letter-spacing: -0.5px; line-height: 1.2;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 14px; color: var(--text2); margin-top: 8px; font-weight: 300; letter-spacing: 0.3px; }
+
+  /* ─── STATS ─── */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px 12px; text-align: center;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-num { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1; }
+  .stat-num.green { color: var(--green); }
+  .stat-num.gold { color: var(--accent); }
+  .stat-num.blue { color: var(--blue); }
+  .stat-label { font-size: 11px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* ─── PROGRESS ─── */
+  .progress-wrap { margin-bottom: 28px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 7px; }
+  .progress-track { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* ─── MODE SELECTOR ─── */
+  .modes { display: flex; gap: 8px; margin-bottom: 28px; }
+  .mode-btn {
+    flex: 1; padding: 11px 8px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r); font-family: 'Outfit', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--text2);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .mode-btn:hover { border-color: var(--border2); color: var(--text); }
+  .mode-btn.active {
+    background: rgba(200,169,110,0.1);
+    border-color: rgba(200,169,110,0.4);
+    color: var(--accent);
+  }
+  .mode-icon { display: block; font-size: 18px; margin-bottom: 4px; }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r2); padding: 36px 32px;
+    min-height: 200px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    margin-bottom: 16px; transition: border-color 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+  .card.correct-flash { border-color: var(--green); animation: flashGreen 0.4s ease; }
+  .card.wrong-flash { border-color: var(--red); animation: flashRed 0.4s ease; }
+  @keyframes flashGreen { 0%,100%{background:var(--bg2)} 50%{background:rgba(76,175,132,0.08)} }
+  @keyframes flashRed { 0%,100%{background:var(--bg2)} 50%{background:rgba(224,92,92,0.08)} }
+
+  .word-en {
+    font-family: 'Lora', serif;
+    font-size: clamp(30px, 6vw, 44px);
+    font-weight: 600; color: var(--text); line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .word-meta {
+    display: flex; gap: 12px; align-items: center;
+    font-size: 13px; color: var(--text3); margin-bottom: 4px;
+  }
+  .word-pos {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 4px; padding: 2px 8px;
+    font-size: 11px; font-weight: 500; color: var(--accent); letter-spacing: 0.3px;
+  }
+  .word-phonetic { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text2); }
+  .word-ja { font-size: 22px; font-weight: 500; color: var(--text); margin-top: 10px; }
+  .word-example {
+    font-size: 13px; color: var(--text3); font-style: italic;
+    margin-top: 12px; line-height: 1.6; max-width: 480px;
+    border-top: 1px solid var(--border); padding-top: 12px; width: 100%;
+  }
+  .tap-hint {
+    font-size: 12px; color: var(--text3); margin-top: 14px;
+    border: 1px dashed rgba(255,255,255,0.1); border-radius: 50px;
+    padding: 5px 14px; cursor: pointer; transition: all 0.15s;
+  }
+  .tap-hint:hover { color: var(--text2); border-color: var(--border2); }
+
+  /* ─── OPTIONS ─── */
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .opt {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r); padding: 14px 16px;
+    font-family: 'Outfit', sans-serif; font-size: 14px;
+    color: var(--text); cursor: pointer; text-align: left;
+    transition: all 0.15s; line-height: 1.4;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--border2); background: var(--bg3); }
+  .opt.correct { border-color: var(--green); background: var(--green-bg); color: #7de0ae; }
+  .opt.wrong { border-color: var(--red); background: var(--red-bg); color: #f08080; }
+  .opt.reveal { border-color: var(--green); background: var(--green-bg); color: #7de0ae; }
+  .opt:disabled { cursor: default; }
+
+  /* ─── SPELL INPUT ─── */
+  .spell-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .spell-ja { font-size: 26px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .spell-sub { font-size: 13px; color: var(--text3); margin-bottom: 2px; }
+  .spell-input {
+    width: 100%; max-width: 360px;
+    background: var(--bg3); border: 1.5px solid var(--border2);
+    border-radius: var(--r); color: var(--text);
+    font-family: 'DM Mono', monospace; font-size: 22px;
+    text-align: center; padding: 14px 20px; letter-spacing: 3px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .spell-input:focus { border-color: rgba(200,169,110,0.5); }
+  .spell-input.correct { border-color: var(--green); background: var(--green-bg); color: #7de0ae; }
+  .spell-input.wrong { border-color: var(--red); background: var(--red-bg); color: #f08080; }
+  .hint-text { font-family: 'DM Mono', monospace; font-size: 20px; letter-spacing: 6px; color: var(--text2); }
+
+  /* ─── FEEDBACK ─── */
+  .feedback {
+    min-height: 22px; font-size: 14px; text-align: center;
+    color: var(--text3); margin-bottom: 12px; transition: all 0.2s;
+  }
+  .feedback.ok { color: var(--green); font-weight: 500; }
+  .feedback.err { color: var(--red); font-weight: 500; }
+
+  /* ─── BUTTONS ─── */
+  .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 22px; border-radius: var(--r);
+    font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    border: 1px solid var(--border2); background: var(--bg2); color: var(--text2);
+  }
+  .btn:hover { background: var(--bg3); color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .btn.primary {
+    background: rgba(200,169,110,0.15); border-color: rgba(200,169,110,0.4);
+    color: var(--accent);
+  }
+  .btn.primary:hover { background: rgba(200,169,110,0.25); }
+  .btn.green-btn { background: var(--green-bg); border-color: var(--green); color: #7de0ae; }
+  .btn.red-btn { background: var(--red-bg); border-color: var(--red); color: #f08080; }
+
+  /* ─── COMPLETE SCREEN ─── */
+  .complete {
+    text-align: center; padding: 48px 24px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--r2);
+  }
+  .complete-emoji { font-size: 52px; margin-bottom: 16px; }
+  .complete h2 { font-family: 'Lora', serif; font-size: 28px; margin-bottom: 8px; color: var(--accent); }
+  .complete p { color: var(--text2); font-size: 15px; margin-bottom: 24px; }
+  .score-big { font-size: 48px; font-weight: 600; color: var(--text); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center; padding: 28px 0 0;
+    font-size: 12px; color: var(--text3);
+    border-top: 1px solid var(--border); margin-top: 40px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:480px) {
+    .stats { grid-template-columns: repeat(2,1fr); }
+    .options { grid-template-columns: 1fr; }
+    .modes { flex-wrap: wrap; }
+    .mode-btn { flex: 1 0 calc(33% - 6px); }
+    .card { padding: 28px 20px; }
+    header { padding: 32px 0 24px; }
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .card, .options, .spell-wrap { animation: fadeUp 0.25s ease; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo-badge"><span class="logo-dot"></span>英検2級 — 250+ Words</div>
+    <h1>Eiken <span>Grade 2</span> Vocabulary</h1>
+    <p class="subtitle">Spelling checks &amp; meaning quizzes · Track your streak · 3 study modes</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label">Answered</div></div>
+    <div class="stat-card"><div class="stat-num green" id="s-correct">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat-card"><div class="stat-num gold" id="s-acc">—</div><div class="stat-label">Accuracy</div></div>
+    <div class="stat-card"><div class="stat-num blue" id="s-streak">0</div><div class="stat-label">Streak 🔥</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="prog-label">0 / 0 words</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+  </div>
+
+  <div class="modes">
+    <button class="mode-btn active" onclick="setMode('meaning')"><span class="mode-icon">🎯</span>Meaning</button>
+    <button class="mode-btn" onclick="setMode('spell')"><span class="mode-icon">✏️</span>Spelling</button>
+    <button class="mode-btn" onclick="setMode('flash')"><span class="mode-icon">⚡</span>Flashcard</button>
+  </div>
+
+  <div id="quiz-area"></div>
+
+  <div class="feedback" id="fb"></div>
+  <div class="btn-row" id="btn-area"></div>
+
+  <footer>
+    <p>英検2級 Vocabulary Trainer · 250 essential words for JLPT/Eiken prep</p>
+  </footer>
+
+</div>
+
+<script>
+const WORDS = [
+  {w:"abandon",pos:"v.",ph:"/əˈbændən/",ja:"放棄する",ex:"They had to abandon the project due to lack of funds."},
+  {w:"absorb",pos:"v.",ph:"/əbˈzɔːrb/",ja:"吸収する",ex:"Plants absorb carbon dioxide from the air."},
+  {w:"accurate",pos:"adj.",ph:"/ˈækjərət/",ja:"正確な",ex:"The weather forecast was not very accurate."},
+  {w:"achieve",pos:"v.",ph:"/əˈtʃiːv/",ja:"達成する",ex:"She worked hard to achieve her goals."},
+  {w:"adequate",pos:"adj.",ph:"/ˈædɪkwət/",ja:"適切な・十分な",ex:"The food supply was not adequate for everyone."},
+  {w:"adjust",pos:"v.",ph:"/əˈdʒʌst/",ja:"調整する",ex:"You need to adjust the mirror before driving."},
+  {w:"admire",pos:"v.",ph:"/ədˈmaɪər/",ja:"称賛する",ex:"Everyone admired her courage."},
+  {w:"adopt",pos:"v.",ph:"/əˈdɒpt/",ja:"採用する・養子にする",ex:"The company adopted a new policy."},
+  {w:"advance",pos:"v./n.",ph:"/ədˈvæns/",ja:"前進する・進歩",ex:"Technology has advanced rapidly in recent years."},
+  {w:"advertise",pos:"v.",ph:"/ˈædvətaɪz/",ja:"広告する",ex:"The company spent millions to advertise its products."},
+  {w:"afford",pos:"v.",ph:"/əˈfɔːrd/",ja:"余裕がある",ex:"I can't afford to buy a new car right now."},
+  {w:"aggressive",pos:"adj.",ph:"/əˈɡresɪv/",ja:"攻撃的な",ex:"The aggressive dog scared the children."},
+  {w:"agriculture",pos:"n.",ph:"/ˈæɡrɪkʌltʃər/",ja:"農業",ex:"Agriculture is the main industry in this region."},
+  {w:"allowance",pos:"n.",ph:"/əˈlaʊəns/",ja:"手当・お小遣い",ex:"She receives a monthly allowance from her parents."},
+  {w:"announce",pos:"v.",ph:"/əˈnaʊns/",ja:"発表する",ex:"The president will announce his decision tomorrow."},
+  {w:"anxiety",pos:"n.",ph:"/æŋˈzaɪəti/",ja:"不安・心配",ex:"She felt a lot of anxiety before the exam."},
+  {w:"apologize",pos:"v.",ph:"/əˈpɒlədʒaɪz/",ja:"謝罪する",ex:"He apologized for being late."},
+  {w:"apparent",pos:"adj.",ph:"/əˈpærənt/",ja:"明らかな",ex:"It was apparent that she was upset."},
+  {w:"approve",pos:"v.",ph:"/əˈpruːv/",ja:"承認する",ex:"The committee approved the new proposal."},
+  {w:"appropriate",pos:"adj.",ph:"/əˈprəʊpriət/",ja:"適切な",ex:"Please wear appropriate clothing for the ceremony."},
+  {w:"atmosphere",pos:"n.",ph:"/ˈætməsfɪər/",ja:"大気・雰囲気",ex:"The restaurant had a wonderful atmosphere."},
+  {w:"attach",pos:"v.",ph:"/əˈtætʃ/",ja:"取り付ける・添付する",ex:"Please attach your resume to the email."},
+  {w:"attract",pos:"v.",ph:"/əˈtrækt/",ja:"引き付ける",ex:"The colorful flowers attract many butterflies."},
+  {w:"authority",pos:"n.",ph:"/ɔːˈθɒrɪti/",ja:"権威・当局",ex:"The police have the authority to arrest criminals."},
+  {w:"available",pos:"adj.",ph:"/əˈveɪləbl/",ja:"利用可能な",ex:"The doctor is available every Monday morning."},
+  {w:"aware",pos:"adj.",ph:"/əˈweər/",ja:"気づいている",ex:"Are you aware of the risks involved?"},
+  {w:"beneficial",pos:"adj.",ph:"/ˌbenɪˈfɪʃl/",ja:"有益な",ex:"Exercise is beneficial to your health."},
+  {w:"biology",pos:"n.",ph:"/baɪˈɒlədʒi/",ja:"生物学",ex:"She studies biology at university."},
+  {w:"campaign",pos:"n.",ph:"/kæmˈpeɪn/",ja:"キャンペーン・運動",ex:"The anti-smoking campaign was very effective."},
+  {w:"candidate",pos:"n.",ph:"/ˈkændɪdət/",ja:"候補者",ex:"Three candidates applied for the job."},
+  {w:"capable",pos:"adj.",ph:"/ˈkeɪpəbl/",ja:"能力のある",ex:"She is capable of handling difficult situations."},
+  {w:"capture",pos:"v.",ph:"/ˈkæptʃər/",ja:"捕らえる",ex:"The photographer captured a beautiful sunset."},
+  {w:"carbon",pos:"n.",ph:"/ˈkɑːrbən/",ja:"炭素",ex:"Burning fossil fuels releases carbon into the air."},
+  {w:"career",pos:"n.",ph:"/kəˈrɪər/",ja:"職業・経歴",ex:"She had a successful career as a doctor."},
+  {w:"cattle",pos:"n.",ph:"/ˈkætl/",ja:"牛",ex:"The farmer raises cattle on his land."},
+  {w:"celebrate",pos:"v.",ph:"/ˈselɪbreɪt/",ja:"祝う",ex:"They celebrated their anniversary with a dinner."},
+  {w:"challenge",pos:"n./v.",ph:"/ˈtʃælɪndʒ/",ja:"挑戦・課題",ex:"Learning a new language is a big challenge."},
+  {w:"charity",pos:"n.",ph:"/ˈtʃærɪti/",ja:"慈善・思いやり",ex:"He donated money to a local charity."},
+  {w:"circumstance",pos:"n.",ph:"/ˈsɜːrkəmstæns/",ja:"状況・事情",ex:"Under normal circumstances, this would not happen."},
+  {w:"citizen",pos:"n.",ph:"/ˈsɪtɪzən/",ja:"市民",ex:"Every citizen has the right to vote."},
+  {w:"collapse",pos:"v./n.",ph:"/kəˈlæps/",ja:"崩壊する・倒れる",ex:"The old building collapsed during the earthquake."},
+  {w:"colony",pos:"n.",ph:"/ˈkɒləni/",ja:"植民地・コロニー",ex:"Many countries were once British colonies."},
+  {w:"combine",pos:"v.",ph:"/kəmˈbaɪn/",ja:"組み合わせる",ex:"Combine the flour and sugar in a bowl."},
+  {w:"communicate",pos:"v.",ph:"/kəˈmjuːnɪkeɪt/",ja:"伝える・通信する",ex:"It's important to communicate clearly."},
+  {w:"community",pos:"n.",ph:"/kəˈmjuːnɪti/",ja:"地域社会・コミュニティ",ex:"She is very active in her local community."},
+  {w:"compete",pos:"v.",ph:"/kəmˈpiːt/",ja:"競争する",ex:"Many companies compete for the same customers."},
+  {w:"complex",pos:"adj.",ph:"/ˈkɒmpleks/",ja:"複雑な",ex:"The problem is more complex than it looks."},
+  {w:"concentrate",pos:"v.",ph:"/ˈkɒnsəntreɪt/",ja:"集中する",ex:"I can't concentrate with all this noise."},
+  {w:"concern",pos:"n./v.",ph:"/kənˈsɜːrn/",ja:"懸念・心配する",ex:"Her health is a major concern for the family."},
+  {w:"conclude",pos:"v.",ph:"/kənˈkluːd/",ja:"結論づける・終える",ex:"The report concludes that more research is needed."},
+  {w:"conflict",pos:"n.",ph:"/ˈkɒnflɪkt/",ja:"対立・紛争",ex:"There was a conflict between the two groups."},
+  {w:"consequence",pos:"n.",ph:"/ˈkɒnsɪkwəns/",ja:"結果・影響",ex:"The consequences of global warming are serious."},
+  {w:"consider",pos:"v.",ph:"/kənˈsɪdər/",ja:"考慮する",ex:"You should consider all options before deciding."},
+  {w:"construct",pos:"v.",ph:"/kənˈstrʌkt/",ja:"建設する・構築する",ex:"They plan to construct a new bridge."},
+  {w:"contain",pos:"v.",ph:"/kənˈteɪn/",ja:"含む・抑える",ex:"This drink contains a lot of sugar."},
+  {w:"contribute",pos:"v.",ph:"/kənˈtrɪbjuːt/",ja:"貢献する",ex:"Everyone should contribute to solving this problem."},
+  {w:"convince",pos:"v.",ph:"/kənˈvɪns/",ja:"説得する",ex:"I tried to convince him to come with us."},
+  {w:"council",pos:"n.",ph:"/ˈkaʊnsl/",ja:"評議会・議会",ex:"The city council voted to approve the plan."},
+  {w:"crop",pos:"n.",ph:"/krɒp/",ja:"農作物",ex:"Farmers grow many crops such as wheat and corn."},
+  {w:"culture",pos:"n.",ph:"/ˈkʌltʃər/",ja:"文化",ex:"Japan has a rich and unique culture."},
+  {w:"curious",pos:"adj.",ph:"/ˈkjʊəriəs/",ja:"好奇心の強い",ex:"Children are naturally curious about the world."},
+  {w:"currency",pos:"n.",ph:"/ˈkʌrənsi/",ja:"通貨",ex:"The local currency is the yen in Japan."},
+  {w:"current",pos:"adj.",ph:"/ˈkʌrənt/",ja:"現在の・最新の",ex:"What is your current address?"},
+  {w:"custom",pos:"n.",ph:"/ˈkʌstəm/",ja:"慣習・習慣",ex:"It is a custom to bow when greeting in Japan."},
+  {w:"debate",pos:"n./v.",ph:"/dɪˈbeɪt/",ja:"討論・議論する",ex:"There was a lively debate about the new law."},
+  {w:"decrease",pos:"v./n.",ph:"/dɪˈkriːs/",ja:"減少する・減少",ex:"The number of students has decreased this year."},
+  {w:"defeat",pos:"v./n.",ph:"/dɪˈfiːt/",ja:"打ち負かす・敗北",ex:"The team suffered a defeat in the final match."},
+  {w:"defend",pos:"v.",ph:"/dɪˈfend/",ja:"守る・弁護する",ex:"The lawyer worked hard to defend his client."},
+  {w:"delay",pos:"v./n.",ph:"/dɪˈleɪ/",ja:"遅らせる・遅延",ex:"The flight was delayed due to bad weather."},
+  {w:"demand",pos:"n./v.",ph:"/dɪˈmɑːnd/",ja:"需要・要求する",ex:"There is a high demand for skilled workers."},
+  {w:"deny",pos:"v.",ph:"/dɪˈnaɪ/",ja:"否定する・拒否する",ex:"He denied stealing the money."},
+  {w:"describe",pos:"v.",ph:"/dɪˈskraɪb/",ja:"描写する・説明する",ex:"Can you describe what happened?"},
+  {w:"deserve",pos:"v.",ph:"/dɪˈzɜːrv/",ja:"〜に値する",ex:"She deserves a promotion for her hard work."},
+  {w:"despite",pos:"prep.",ph:"/dɪˈspaɪt/",ja:"〜にもかかわらず",ex:"Despite the rain, they went for a walk."},
+  {w:"destroy",pos:"v.",ph:"/dɪˈstrɔɪ/",ja:"破壊する",ex:"The fire destroyed several buildings."},
+  {w:"determine",pos:"v.",ph:"/dɪˈtɜːrmɪn/",ja:"決定する・判断する",ex:"The results will determine the winner."},
+  {w:"develop",pos:"v.",ph:"/dɪˈveləp/",ja:"発展させる・開発する",ex:"Scientists are developing a new vaccine."},
+  {w:"disaster",pos:"n.",ph:"/dɪˈzɑːstər/",ja:"災害・惨事",ex:"The earthquake was a terrible disaster."},
+  {w:"disease",pos:"n.",ph:"/dɪˈziːz/",ja:"病気",ex:"Heart disease is a major cause of death."},
+  {w:"dismiss",pos:"v.",ph:"/dɪsˈmɪs/",ja:"解雇する・却下する",ex:"He was dismissed from his job."},
+  {w:"distinguish",pos:"v.",ph:"/dɪˈstɪŋɡwɪʃ/",ja:"区別する",ex:"It's hard to distinguish the twins."},
+  {w:"donate",pos:"v.",ph:"/dəʊˈneɪt/",ja:"寄付する",ex:"She donated blood at the hospital."},
+  {w:"doubt",pos:"n./v.",ph:"/daʊt/",ja:"疑い・疑う",ex:"I have no doubt that she will succeed."},
+  {w:"drought",pos:"n.",ph:"/draʊt/",ja:"干ばつ",ex:"The drought destroyed the crops this year."},
+  {w:"economy",pos:"n.",ph:"/ɪˈkɒnəmi/",ja:"経済",ex:"The country's economy is growing rapidly."},
+  {w:"educate",pos:"v.",ph:"/ˈedʒʊkeɪt/",ja:"教育する",ex:"Parents have a duty to educate their children."},
+  {w:"efficient",pos:"adj.",ph:"/ɪˈfɪʃnt/",ja:"効率的な",ex:"We need a more efficient way to produce energy."},
+  {w:"elderly",pos:"adj.",ph:"/ˈeldərli/",ja:"高齢の",ex:"We should respect and care for the elderly."},
+  {w:"eliminate",pos:"v.",ph:"/ɪˈlɪmɪneɪt/",ja:"排除する",ex:"We must eliminate all forms of discrimination."},
+  {w:"emergency",pos:"n.",ph:"/ɪˈmɜːrdʒənsi/",ja:"緊急事態",ex:"In an emergency, call 119 immediately."},
+  {w:"emission",pos:"n.",ph:"/ɪˈmɪʃn/",ja:"排出（ガスなど）",ex:"Car emissions are a major source of pollution."},
+  {w:"emphasize",pos:"v.",ph:"/ˈemfəsaɪz/",ja:"強調する",ex:"The teacher emphasized the importance of reading."},
+  {w:"encounter",pos:"v./n.",ph:"/ɪnˈkaʊntər/",ja:"遭遇する・出会い",ex:"She encountered many difficulties along the way."},
+  {w:"endangered",pos:"adj.",ph:"/ɪnˈdeɪndʒərd/",ja:"絶滅危惧の",ex:"The giant panda is an endangered species."},
+  {w:"enormous",pos:"adj.",ph:"/ɪˈnɔːrməs/",ja:"巨大な",ex:"The company made an enormous profit last year."},
+  {w:"ensure",pos:"v.",ph:"/ɪnˈʃʊər/",ja:"確保する・保証する",ex:"Please ensure that the door is locked."},
+  {w:"enthusiasm",pos:"n.",ph:"/ɪnˈθjuːziæzəm/",ja:"熱意・熱狂",ex:"She showed great enthusiasm for the project."},
+  {w:"environment",pos:"n.",ph:"/ɪnˈvaɪrənmənt/",ja:"環境",ex:"We must protect the natural environment."},
+  {w:"establish",pos:"v.",ph:"/ɪˈstæblɪʃ/",ja:"設立する・確立する",ex:"The company was established in 1995."},
+  {w:"evaluate",pos:"v.",ph:"/ɪˈvæljueɪt/",ja:"評価する",ex:"Teachers regularly evaluate students' progress."},
+  {w:"evidence",pos:"n.",ph:"/ˈevɪdəns/",ja:"証拠",ex:"There is no evidence to support that claim."},
+  {w:"evolution",pos:"n.",ph:"/ˌiːvəˈluːʃn/",ja:"進化",ex:"Darwin wrote about the theory of evolution."},
+  {w:"expand",pos:"v.",ph:"/ɪkˈspænd/",ja:"拡大する",ex:"The company plans to expand its business overseas."},
+  {w:"experiment",pos:"n./v.",ph:"/ɪkˈsperɪmənt/",ja:"実験（する）",ex:"Scientists conducted an experiment on the new drug."},
+  {w:"export",pos:"v./n.",ph:"/ɪkˈspɔːrt/",ja:"輸出する・輸出品",ex:"Japan exports many cars to other countries."},
+  {w:"expose",pos:"v.",ph:"/ɪkˈspəʊz/",ja:"さらす・露出する",ex:"Don't expose your skin to the strong sun."},
+  {w:"extinct",pos:"adj.",ph:"/ɪkˈstɪŋkt/",ja:"絶滅した",ex:"Dinosaurs became extinct millions of years ago."},
+  {w:"extreme",pos:"adj.",ph:"/ɪkˈstriːm/",ja:"極端な・激しい",ex:"The extreme cold made it difficult to work outside."},
+  {w:"facility",pos:"n.",ph:"/fəˈsɪlɪti/",ja:"施設・設備",ex:"The school has excellent sports facilities."},
+  {w:"factor",pos:"n.",ph:"/ˈfæktər/",ja:"要因・因子",ex:"Diet is an important factor in staying healthy."},
+  {w:"familiar",pos:"adj.",ph:"/fəˈmɪliər/",ja:"よく知っている・親しみのある",ex:"Are you familiar with this software?"},
+  {w:"feature",pos:"n./v.",ph:"/ˈfiːtʃər/",ja:"特徴・特集する",ex:"The new phone has many useful features."},
+  {w:"flexible",pos:"adj.",ph:"/ˈfleksɪbl/",ja:"柔軟な",ex:"My working hours are flexible."},
+  {w:"focus",pos:"v./n.",ph:"/ˈfəʊkəs/",ja:"集中する・焦点",ex:"You need to focus on your studies."},
+  {w:"forest",pos:"n.",ph:"/ˈfɒrɪst/",ja:"森林",ex:"Tropical forests are home to many animals."},
+  {w:"formal",pos:"adj.",ph:"/ˈfɔːrml/",ja:"正式な・フォーマルな",ex:"Please wear formal clothes to the interview."},
+  {w:"fossil",pos:"n.",ph:"/ˈfɒsl/",ja:"化石",ex:"Scientists found a dinosaur fossil in the desert."},
+  {w:"foundation",pos:"n.",ph:"/faʊnˈdeɪʃn/",ja:"基盤・財団",ex:"A good education is the foundation of success."},
+  {w:"frequently",pos:"adv.",ph:"/ˈfriːkwəntli/",ja:"頻繁に",ex:"She frequently visits her grandmother."},
+  {w:"frustrate",pos:"v.",ph:"/frʌˈstreɪt/",ja:"いらいらさせる",ex:"The traffic jam frustrated many drivers."},
+  {w:"function",pos:"n./v.",ph:"/ˈfʌŋkʃn/",ja:"機能（する）",ex:"What is the function of this button?"},
+  {w:"fundamental",pos:"adj.",ph:"/ˌfʌndəˈmentl/",ja:"基本的な",ex:"Freedom of speech is a fundamental right."},
+  {w:"generate",pos:"v.",ph:"/ˈdʒenəreɪt/",ja:"生み出す・発生させる",ex:"Solar panels generate electricity from sunlight."},
+  {w:"genetic",pos:"adj.",ph:"/dʒəˈnetɪk/",ja:"遺伝的な",ex:"Some diseases are caused by genetic factors."},
+  {w:"genuine",pos:"adj.",ph:"/ˈdʒenjuɪn/",ja:"本物の・誠実な",ex:"Is this painting genuine or a copy?"},
+  {w:"global",pos:"adj.",ph:"/ˈɡləʊbl/",ja:"世界的な・地球の",ex:"Global warming is a serious problem."},
+  {w:"government",pos:"n.",ph:"/ˈɡʌvərmənt/",ja:"政府",ex:"The government announced new tax policies."},
+  {w:"grateful",pos:"adj.",ph:"/ˈɡreɪtfl/",ja:"感謝している",ex:"I am grateful for your help."},
+  {w:"guarantee",pos:"v./n.",ph:"/ˌɡærənˈtiː/",ja:"保証する・保証",ex:"The product comes with a one-year guarantee."},
+  {w:"habitat",pos:"n.",ph:"/ˈhæbɪtæt/",ja:"生息地",ex:"Forests are the natural habitat of many animals."},
+  {w:"harvest",pos:"n./v.",ph:"/ˈhɑːrvɪst/",ja:"収穫（する）",ex:"Farmers harvest wheat in the autumn."},
+  {w:"heritage",pos:"n.",ph:"/ˈherɪtɪdʒ/",ja:"遺産・伝統",ex:"The old castle is part of our cultural heritage."},
+  {w:"honest",pos:"adj.",ph:"/ˈɒnɪst/",ja:"正直な",ex:"It is important to be honest with your friends."},
+  {w:"identify",pos:"v.",ph:"/aɪˈdentɪfaɪ/",ja:"識別する・特定する",ex:"Can you identify the person in this photo?"},
+  {w:"ignore",pos:"v.",ph:"/ɪɡˈnɔːr/",ja:"無視する",ex:"She ignored my advice and made a mistake."},
+  {w:"illegal",pos:"adj.",ph:"/ɪˈliːɡl/",ja:"違法な",ex:"It is illegal to drive without a license."},
+  {w:"illustrate",pos:"v.",ph:"/ˈɪləstreɪt/",ja:"説明する・図解する",ex:"The diagram illustrates how the machine works."},
+  {w:"immediate",pos:"adj.",ph:"/ɪˈmiːdiət/",ja:"即座の・直接の",ex:"We need immediate action to solve this problem."},
+  {w:"immigrant",pos:"n.",ph:"/ˈɪmɪɡrənt/",ja:"移民",ex:"Many immigrants came to America in the 19th century."},
+  {w:"import",pos:"v./n.",ph:"/ɪmˈpɔːrt/",ja:"輸入する・輸入品",ex:"Japan imports a large amount of oil from abroad."},
+  {w:"improve",pos:"v.",ph:"/ɪmˈpruːv/",ja:"改善する",ex:"You should try to improve your English skills."},
+  {w:"incident",pos:"n.",ph:"/ˈɪnsɪdənt/",ja:"出来事・事件",ex:"A strange incident occurred near the station."},
+  {w:"independent",pos:"adj.",ph:"/ˌɪndɪˈpendənt/",ja:"独立した・自立した",ex:"She became financially independent after getting a job."},
+  {w:"individual",pos:"n./adj.",ph:"/ˌɪndɪˈvɪdʒuəl/",ja:"個人（の）",ex:"Each individual has different needs."},
+  {w:"industry",pos:"n.",ph:"/ˈɪndəstri/",ja:"産業・工業",ex:"The car industry is important to this country's economy."},
+  {w:"influence",pos:"n./v.",ph:"/ˈɪnfluəns/",ja:"影響（する）",ex:"Parents have a strong influence on their children."},
+  {w:"ingredient",pos:"n.",ph:"/ɪnˈɡriːdiənt/",ja:"材料・成分",ex:"What are the main ingredients in this dish?"},
+  {w:"inhabitant",pos:"n.",ph:"/ɪnˈhæbɪtənt/",ja:"住民・居住者",ex:"The inhabitants of the island are very friendly."},
+  {w:"innocent",pos:"adj.",ph:"/ˈɪnəsnt/",ja:"無実の・純粋な",ex:"The accused man was found innocent."},
+  {w:"inspire",pos:"v.",ph:"/ɪnˈspaɪər/",ja:"奮起させる・感化する",ex:"Her story inspired many young people."},
+  {w:"instruction",pos:"n.",ph:"/ɪnˈstrʌkʃn/",ja:"指示・説明書",ex:"Please read the instructions carefully."},
+  {w:"intelligence",pos:"n.",ph:"/ɪnˈtelɪdʒəns/",ja:"知能・情報",ex:"The test measures general intelligence."},
+  {w:"interrupt",pos:"v.",ph:"/ˌɪntəˈrʌpt/",ja:"遮る・邪魔する",ex:"Please don't interrupt me when I am speaking."},
+  {w:"investigate",pos:"v.",ph:"/ɪnˈvestɪɡeɪt/",ja:"調査する",ex:"Police are investigating the cause of the fire."},
+  {w:"involve",pos:"v.",ph:"/ɪnˈvɒlv/",ja:"含む・関与する",ex:"The project involves a lot of teamwork."},
+  {w:"justify",pos:"v.",ph:"/ˈdʒʌstɪfaɪ/",ja:"正当化する",ex:"Nothing can justify cruelty to animals."},
+  {w:"landscape",pos:"n.",ph:"/ˈlændskeɪp/",ja:"景色・風景",ex:"The mountain landscape was breathtaking."},
+  {w:"launch",pos:"v./n.",ph:"/lɔːntʃ/",ja:"開始する・打ち上げる",ex:"The company launched a new product last month."},
+  {w:"layer",pos:"n.",ph:"/ˈleɪər/",ja:"層・重ね",ex:"The Earth has several layers beneath the surface."},
+  {w:"legislation",pos:"n.",ph:"/ˌledʒɪˈsleɪʃn/",ja:"法律・立法",ex:"New legislation was passed to protect the environment."},
+  {w:"limit",pos:"n./v.",ph:"/ˈlɪmɪt/",ja:"制限・限界",ex:"There is a speed limit of 60 km/h on this road."},
+  {w:"maintain",pos:"v.",ph:"/meɪnˈteɪn/",ja:"維持する",ex:"It is important to maintain a healthy lifestyle."},
+  {w:"major",pos:"adj.",ph:"/ˈmeɪdʒər/",ja:"主要な・重大な",ex:"Pollution is a major environmental problem."},
+  {w:"manage",pos:"v.",ph:"/ˈmænɪdʒ/",ja:"管理する・何とかする",ex:"She manages a team of twenty people."},
+  {w:"manufacture",pos:"v./n.",ph:"/ˌmænjʊˈfæktʃər/",ja:"製造する・製造",ex:"This factory manufactures electronic parts."},
+  {w:"material",pos:"n.",ph:"/məˈtɪəriəl/",ja:"材料・素材",ex:"What material is this shirt made of?"},
+  {w:"mention",pos:"v.",ph:"/ˈmenʃn/",ja:"言及する",ex:"Did you mention the meeting to your boss?"},
+  {w:"migrate",pos:"v.",ph:"/maɪˈɡreɪt/",ja:"移住する・渡る",ex:"Birds migrate south in winter."},
+  {w:"minimum",pos:"n./adj.",ph:"/ˈmɪnɪməm/",ja:"最小限の・最低限",ex:"The minimum age to vote is 18."},
+  {w:"mission",pos:"n.",ph:"/ˈmɪʃn/",ja:"使命・任務",ex:"The astronaut's mission was to repair the satellite."},
+  {w:"moderate",pos:"adj.",ph:"/ˈmɒdərət/",ja:"適度な・中程度の",ex:"Take moderate exercise every day."},
+  {w:"motivate",pos:"v.",ph:"/ˈməʊtɪveɪt/",ja:"やる気にさせる",ex:"Good teachers motivate their students to learn."},
+  {w:"native",pos:"adj.",ph:"/ˈneɪtɪv/",ja:"出身の・固有の",ex:"English is not my native language."},
+  {w:"necessary",pos:"adj.",ph:"/ˈnesəsəri/",ja:"必要な",ex:"Is it necessary to bring an umbrella today?"},
+  {w:"negotiate",pos:"v.",ph:"/nɪˈɡəʊʃieɪt/",ja:"交渉する",ex:"The two sides negotiated a peace deal."},
+  {w:"numerous",pos:"adj.",ph:"/ˈnjuːmərəs/",ja:"多数の",ex:"There were numerous mistakes in the report."},
+  {w:"obstacle",pos:"n.",ph:"/ˈɒbstəkl/",ja:"障害・妨害",ex:"Poverty is a major obstacle to education."},
+  {w:"obtain",pos:"v.",ph:"/əbˈteɪn/",ja:"得る・手に入れる",ex:"You need to obtain a visa before visiting that country."},
+  {w:"obvious",pos:"adj.",ph:"/ˈɒbviəs/",ja:"明らかな",ex:"It is obvious that he is lying."},
+  {w:"official",pos:"adj./n.",ph:"/əˈfɪʃl/",ja:"公式の・役人",ex:"The official language of Brazil is Portuguese."},
+  {w:"opportunity",pos:"n.",ph:"/ˌɒpəˈtjuːnɪti/",ja:"機会・チャンス",ex:"I had the opportunity to study abroad."},
+  {w:"opposition",pos:"n.",ph:"/ˌɒpəˈzɪʃn/",ja:"反対・野党",ex:"There was strong opposition to the new law."},
+  {w:"organize",pos:"v.",ph:"/ˈɔːrɡənaɪz/",ja:"整理する・組織する",ex:"Can you help me organize this event?"},
+  {w:"overcome",pos:"v.",ph:"/ˌəʊvərˈkʌm/",ja:"克服する",ex:"She overcame many difficulties to succeed."},
+  {w:"participate",pos:"v.",ph:"/pɑːˈtɪsɪpeɪt/",ja:"参加する",ex:"Everyone is encouraged to participate in the discussion."},
+  {w:"particular",pos:"adj.",ph:"/pəˈtɪkjʊlər/",ja:"特定の・特に",ex:"Is there a particular reason you are late?"},
+  {w:"permanent",pos:"adj.",ph:"/ˈpɜːrmənənt/",ja:"永続的な",ex:"She got a permanent job at the company."},
+  {w:"permit",pos:"v./n.",ph:"/pəˈmɪt/",ja:"許可する・許可証",ex:"You are not permitted to enter without a pass."},
+  {w:"physical",pos:"adj.",ph:"/ˈfɪzɪkl/",ja:"身体的な・物理的な",ex:"Physical exercise is good for your health."},
+  {w:"planet",pos:"n.",ph:"/ˈplænɪt/",ja:"惑星",ex:"Earth is the third planet from the Sun."},
+  {w:"policy",pos:"n.",ph:"/ˈpɒlɪsi/",ja:"政策・方針",ex:"The company has a strict no-smoking policy."},
+  {w:"pollute",pos:"v.",ph:"/pəˈluːt/",ja:"汚染する",ex:"Factories sometimes pollute rivers and air."},
+  {w:"population",pos:"n.",ph:"/ˌpɒpjʊˈleɪʃn/",ja:"人口",ex:"The population of Tokyo is over 13 million."},
+  {w:"potential",pos:"adj./n.",ph:"/pəˈtenʃl/",ja:"可能性・潜在的な",ex:"This student has great potential."},
+  {w:"poverty",pos:"n.",ph:"/ˈpɒvəti/",ja:"貧困",ex:"Many children suffer from poverty around the world."},
+  {w:"predict",pos:"v.",ph:"/prɪˈdɪkt/",ja:"予測する",ex:"It is difficult to predict the weather."},
+  {w:"preserve",pos:"v.",ph:"/prɪˈzɜːrv/",ja:"保存する・守る",ex:"We must preserve our forests for future generations."},
+  {w:"previous",pos:"adj.",ph:"/ˈpriːviəs/",ja:"以前の",ex:"I learned from my previous mistakes."},
+  {w:"primary",pos:"adj.",ph:"/ˈpraɪməri/",ja:"主要な・第一の",ex:"The primary goal is to improve customer service."},
+  {w:"privilege",pos:"n.",ph:"/ˈprɪvɪlɪdʒ/",ja:"特権・特典",ex:"Education should be a right, not a privilege."},
+  {w:"process",pos:"n./v.",ph:"/ˈprəʊses/",ja:"過程・処理する",ex:"The manufacturing process takes three days."},
+  {w:"profession",pos:"n.",ph:"/prəˈfeʃn/",ja:"職業・専門職",ex:"Teaching is a noble profession."},
+  {w:"protect",pos:"v.",ph:"/prəˈtekt/",ja:"守る・保護する",ex:"We should protect wild animals from hunters."},
+  {w:"protest",pos:"n./v.",ph:"/ˈprəʊtest/",ja:"抗議（する）",ex:"Thousands of people joined the protest march."},
+  {w:"provide",pos:"v.",ph:"/prəˈvaɪd/",ja:"提供する",ex:"The school provides free meals for students."},
+  {w:"publish",pos:"v.",ph:"/ˈpʌblɪʃ/",ja:"出版する",ex:"She published her first novel last year."},
+  {w:"pursue",pos:"v.",ph:"/pəˈsjuː/",ja:"追求する",ex:"He decided to pursue a career in medicine."},
+  {w:"radiation",pos:"n.",ph:"/ˌreɪdiˈeɪʃn/",ja:"放射線・輻射",ex:"The workers were exposed to radiation."},
+  {w:"reaction",pos:"n.",ph:"/riˈækʃn/",ja:"反応",ex:"What was your reaction when you heard the news?"},
+  {w:"recommend",pos:"v.",ph:"/ˌrekəˈmend/",ja:"勧める・推薦する",ex:"Can you recommend a good restaurant?"},
+  {w:"reduce",pos:"v.",ph:"/rɪˈdjuːs/",ja:"減らす",ex:"We should try to reduce waste."},
+  {w:"reflect",pos:"v.",ph:"/rɪˈflekt/",ja:"反射する・反映する",ex:"The mirror reflects the light."},
+  {w:"region",pos:"n.",ph:"/ˈriːdʒən/",ja:"地域・地方",ex:"This region is famous for its wine."},
+  {w:"regulate",pos:"v.",ph:"/ˈreɡjʊleɪt/",ja:"規制する・調整する",ex:"The government regulates the use of pesticides."},
+  {w:"reliable",pos:"adj.",ph:"/rɪˈlaɪəbl/",ja:"信頼できる",ex:"She is a very reliable employee."},
+  {w:"remarkable",pos:"adj.",ph:"/rɪˈmɑːrkəbl/",ja:"注目すべき・素晴らしい",ex:"The scientist made a remarkable discovery."},
+  {w:"replace",pos:"v.",ph:"/rɪˈpleɪs/",ja:"取り替える・置き換える",ex:"We need to replace the broken window."},
+  {w:"represent",pos:"v.",ph:"/ˌreprɪˈzent/",ja:"代表する・象徴する",ex:"The flag represents the nation."},
+  {w:"require",pos:"v.",ph:"/rɪˈkwaɪər/",ja:"必要とする・要求する",ex:"This job requires five years of experience."},
+  {w:"research",pos:"n./v.",ph:"/rɪˈsɜːrtʃ/",ja:"研究・調査する",ex:"Scientists are doing research on cancer."},
+  {w:"resource",pos:"n.",ph:"/ˈriːsɔːrs/",ja:"資源",ex:"Water is one of our most important natural resources."},
+  {w:"respond",pos:"v.",ph:"/rɪˈspɒnd/",ja:"反応する・答える",ex:"Please respond to my email as soon as possible."},
+  {w:"responsibility",pos:"n.",ph:"/rɪˌspɒnsəˈbɪlɪti/",ja:"責任",ex:"It is your responsibility to clean up after yourself."},
+  {w:"restore",pos:"v.",ph:"/rɪˈstɔːr/",ja:"回復する・修復する",ex:"Workers are restoring the old painting."},
+  {w:"result",pos:"n./v.",ph:"/rɪˈzʌlt/",ja:"結果（生じる）",ex:"Hard work will result in success."},
+  {w:"reveal",pos:"v.",ph:"/rɪˈviːl/",ja:"明らかにする",ex:"The investigation revealed the truth."},
+  {w:"revolution",pos:"n.",ph:"/ˌrevəˈluːʃn/",ja:"革命",ex:"The French Revolution changed the political system."},
+  {w:"rural",pos:"adj.",ph:"/ˈrʊərəl/",ja:"田舎の・農村の",ex:"She grew up in a rural area far from the city."},
+  {w:"sacrifice",pos:"n./v.",ph:"/ˈsækrɪfaɪs/",ja:"犠牲（にする）",ex:"Parents often sacrifice their own needs for their children."},
+  {w:"satellite",pos:"n.",ph:"/ˈsætəlaɪt/",ja:"衛星・人工衛星",ex:"The satellite sends signals back to Earth."},
+  {w:"scene",pos:"n.",ph:"/siːn/",ja:"場面・現場",ex:"The police arrived at the scene of the accident."},
+  {w:"section",pos:"n.",ph:"/ˈsekʃn/",ja:"部分・区画",ex:"Please read the first section of the book."},
+  {w:"severe",pos:"adj.",ph:"/sɪˈvɪər/",ja:"深刻な・厳しい",ex:"The region suffered from a severe drought."},
+  {w:"significant",pos:"adj.",ph:"/sɪɡˈnɪfɪkənt/",ja:"重要な・意義深い",ex:"There has been a significant improvement in her health."},
+  {w:"similar",pos:"adj.",ph:"/ˈsɪmɪlər/",ja:"似ている",ex:"The two sisters look very similar."},
+  {w:"society",pos:"n.",ph:"/səˈsaɪəti/",ja:"社会",ex:"We all have a role to play in society."},
+  {w:"solar",pos:"adj.",ph:"/ˈsəʊlər/",ja:"太陽の",ex:"Solar energy is becoming more affordable."},
+  {w:"solution",pos:"n.",ph:"/səˈluːʃn/",ja:"解決策・溶液",ex:"We need to find a solution to this problem."},
+  {w:"species",pos:"n.",ph:"/ˈspiːʃiːz/",ja:"（生物の）種",ex:"There are over 8 million species on Earth."},
+  {w:"sponsor",pos:"n./v.",ph:"/ˈspɒnsər/",ja:"スポンサー（になる）",ex:"A large company sponsored the festival."},
+  {w:"statement",pos:"n.",ph:"/ˈsteɪtmənt/",ja:"声明・述べること",ex:"The politician made a public statement about the scandal."},
+  {w:"strategy",pos:"n.",ph:"/ˈstrætədʒi/",ja:"戦略",ex:"The company needs a new marketing strategy."},
+  {w:"structure",pos:"n.",ph:"/ˈstrʌktʃər/",ja:"構造・建造物",ex:"The bridge is a massive steel structure."},
+  {w:"struggle",pos:"n./v.",ph:"/ˈstrʌɡl/",ja:"奮闘（する）",ex:"Many families struggle to make ends meet."},
+  {w:"submit",pos:"v.",ph:"/səbˈmɪt/",ja:"提出する・服従する",ex:"Please submit your assignment by Friday."},
+  {w:"sufficient",pos:"adj.",ph:"/səˈfɪʃnt/",ja:"十分な",ex:"There isn't sufficient evidence to prove guilt."},
+  {w:"suggest",pos:"v.",ph:"/səˈdʒest/",ja:"提案する・示す",ex:"I suggest we take a different route."},
+  {w:"support",pos:"v./n.",ph:"/səˈpɔːrt/",ja:"支持する・支援",ex:"Please support local businesses."},
+  {w:"survive",pos:"v.",ph:"/səˈvaɪv/",ja:"生き残る",ex:"How did the plants survive the cold winter?"},
+  {w:"suspect",pos:"v./n.",ph:"/səˈspekt/",ja:"疑う・容疑者",ex:"Police suspect the man of robbery."},
+  {w:"sustainable",pos:"adj.",ph:"/səˈsteɪnəbl/",ja:"持続可能な",ex:"We need to develop sustainable energy sources."},
+  {w:"symbol",pos:"n.",ph:"/ˈsɪmbl/",ja:"象徴・記号",ex:"The dove is a symbol of peace."},
+  {w:"talent",pos:"n.",ph:"/ˈtælənt/",ja:"才能",ex:"She has a great talent for music."},
+  {w:"temporary",pos:"adj.",ph:"/ˈtempərəri/",ja:"一時的な",ex:"This is only a temporary solution."},
+  {w:"threaten",pos:"v.",ph:"/ˈθretn/",ja:"脅す・脅かす",ex:"Climate change threatens many species."},
+  {w:"tradition",pos:"n.",ph:"/trəˈdɪʃn/",ja:"伝統・慣習",ex:"It is a tradition to eat turkey on Thanksgiving."},
+  {w:"transform",pos:"v.",ph:"/trænsˈfɔːrm/",ja:"変える・変容させる",ex:"Technology has transformed the way we live."},
+  {w:"transport",pos:"v./n.",ph:"/ˈtrænspɔːrt/",ja:"輸送する・交通機関",ex:"Public transport in this city is excellent."},
+  {w:"trend",pos:"n.",ph:"/trend/",ja:"傾向・トレンド",ex:"There is a trend towards healthier eating."},
+  {w:"typical",pos:"adj.",ph:"/ˈtɪpɪkl/",ja:"典型的な",ex:"This is a typical Japanese breakfast."},
+  {w:"unique",pos:"adj.",ph:"/juːˈniːk/",ja:"独特な・唯一の",ex:"Each person has a unique personality."},
+  {w:"urban",pos:"adj.",ph:"/ˈɜːrbən/",ja:"都市の",ex:"Urban areas are growing rapidly around the world."},
+  {w:"urgent",pos:"adj.",ph:"/ˈɜːrdʒənt/",ja:"緊急の",ex:"This is an urgent matter that must be solved today."},
+  {w:"utilize",pos:"v.",ph:"/ˈjuːtɪlaɪz/",ja:"活用する",ex:"We should utilize our resources more efficiently."},
+  {w:"valid",pos:"adj.",ph:"/ˈvælɪd/",ja:"有効な・妥当な",ex:"Your ticket is valid for one month."},
+  {w:"variety",pos:"n.",ph:"/vəˈraɪəti/",ja:"多様性・種類",ex:"There is a wide variety of food at the market."},
+  {w:"victim",pos:"n.",ph:"/ˈvɪktɪm/",ja:"犠牲者・被害者",ex:"The victims of the earthquake needed immediate help."},
+  {w:"violate",pos:"v.",ph:"/ˈvaɪəleɪt/",ja:"違反する",ex:"He violated the terms of his contract."},
+  {w:"violent",pos:"adj.",ph:"/ˈvaɪələnt/",ja:"暴力的な・激しい",ex:"Violent crime has increased in some areas."},
+  {w:"volunteer",pos:"n./v.",ph:"/ˌvɒlənˈtɪər/",ja:"ボランティア（する）",ex:"She volunteers at a local hospital every weekend."},
+  {w:"vulnerable",pos:"adj.",ph:"/ˈvʌlnərəbl/",ja:"脆弱な・傷つきやすい",ex:"Children are vulnerable to certain diseases."},
+  {w:"wildlife",pos:"n.",ph:"/ˈwaɪldlaɪf/",ja:"野生生物",ex:"The national park protects local wildlife."},
+  {w:"witness",pos:"n./v.",ph:"/ˈwɪtnəs/",ja:"目撃者・目撃する",ex:"There were no witnesses to the accident."}
+];
+
+// ─── STATE ───
+let mode = 'meaning';
+let queue = [], cur = 0;
+let total = 0, correct = 0, streak = 0;
+let answered = false, revealed = false;
+
+function shuffle(a) {
+  let b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['meaning', 'spell', 'flash'][i] === m);
+  });
+  queue = shuffle(WORDS); cur = 0;
+  answered = false; revealed = false;
+  setFb('', '');
+  render();
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-streak').textContent = streak;
+  const acc = total > 0 ? Math.round(correct / total * 100) + '%' : '—';
+  document.getElementById('s-acc').textContent = acc;
+  const pct = queue.length ? Math.round(cur / queue.length * 100) : 0;
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = cur + ' / ' + queue.length + ' words';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function setFb(msg, type) {
+  const fb = document.getElementById('fb');
+  fb.textContent = msg;
+  fb.className = 'feedback' + (type ? ' ' + type : '');
+}
+
+function getOptions(word) {
+  const others = shuffle(WORDS.filter(w => w !== word)).slice(0, 3).map(w => w.ja);
+  return shuffle([word.ja, ...others]);
+}
+
+function render() {
+  if (!queue.length) queue = shuffle(WORDS);
+  if (cur >= queue.length) {
+    showComplete(); return;
+  }
+  const w = queue[cur];
+  answered = false; revealed = false;
+  setFb('', '');
+  document.getElementById('btn-area').innerHTML = '';
+
+  if (mode === 'meaning') renderMeaning(w);
+  else if (mode === 'spell') renderSpell(w);
+  else renderFlash(w);
+  updateStats();
+}
+
+// ─── MEANING MODE ───
+function renderMeaning(w) {
+  const opts = getOptions(w);
+  const qa = document.getElementById('quiz-area');
+  qa.innerHTML = `
+    <div class="card" id="main-card">
+      <div class="word-en">${w.w}</div>
+      <div class="word-meta">
+        <span class="word-pos">${w.pos}</span>
+        <span class="word-phonetic">${w.ph}</span>
+      </div>
+    </div>
+    <div class="options" id="opts">
+      ${opts.map(o => `<button class="opt" onclick="checkMeaning(this,'${o.replace(/'/g, "\\'")}','${w.ja.replace(/'/g, "\\'")}')">${o}</button>`).join('')}
+    </div>`;
+
+  document.getElementById('btn-area').innerHTML = `<button class="btn" onclick="skipWord()">Skip →</button>`;
+}
+
+function checkMeaning(btn, chosen, correctJa) {
+  if (answered) return;
+  answered = true; total++;
+  const ok = chosen === correctJa;
+  if (ok) { correct++; streak++; } else { streak = 0; }
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  document.querySelectorAll('.opt').forEach(b => {
+    if (b.textContent === correctJa) b.classList.add('reveal');
+    b.disabled = true;
+  });
+  const card = document.getElementById('main-card');
+  card.classList.add(ok ? 'correct-flash' : 'wrong-flash');
+  const w = queue[cur];
+  setFb(ok ? '✓ Correct! — ' + w.ja : '✗ The answer was: ' + w.ja, ok ? 'ok' : 'err');
+  updateStats();
+
+  // add example sentence
+  const ex = document.createElement('p');
+  ex.className = 'word-example';
+  ex.textContent = w.ex;
+  card.appendChild(ex);
+
+  setTimeout(() => { cur++; render(); }, ok ? 1500 : 2400);
+}
+
+// ─── SPELL MODE ───
+function renderSpell(w) {
+  const qa = document.getElementById('quiz-area');
+  qa.innerHTML = `
+    <div class="card" id="main-card">
+      <div class="spell-wrap">
+        <div class="spell-ja">${w.ja}</div>
+        <div class="spell-sub">${w.pos} &nbsp; ${w.ph}</div>
+        <div class="word-example" style="border-top:none;padding-top:0;margin-top:4px">${w.ex.replace(new RegExp(w.w, 'gi'), '_____')}</div>
+        <input class="spell-input" id="sp" type="text" placeholder="type the word…"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          oninput="liveSpell(this,'${w.w}')"
+          onkeydown="if(event.key==='Enter')checkSpell('${w.w}')">
+      </div>
+    </div>`;
+
+  document.getElementById('btn-area').innerHTML = `
+    <button class="btn primary" onclick="checkSpell('${w.w}')">Check</button>
+    <button class="btn" onclick="giveHint('${w.w}')">Hint</button>
+    <button class="btn" onclick="skipWord()">Skip →</button>`;
+
+  setTimeout(() => { const el = document.getElementById('sp'); if (el) el.focus(); }, 80);
+}
+
+function liveSpell(inp, word) {
+  const v = inp.value.toLowerCase();
+  const w = word.toLowerCase();
+  inp.classList.remove('correct', 'wrong');
+  if (v === w) inp.classList.add('correct');
+}
+
+function checkSpell(word) {
+  if (answered) return;
+  const inp = document.getElementById('sp');
+  if (!inp || !inp.value.trim()) return;
+  answered = true; total++;
+  const ok = inp.value.trim().toLowerCase() === word.toLowerCase();
+  if (ok) { correct++; streak++; } else { streak = 0; }
+  inp.classList.add(ok ? 'correct' : 'wrong');
+  inp.disabled = true;
+  const card = document.getElementById('main-card');
+  card.classList.add(ok ? 'correct-flash' : 'wrong-flash');
+  setFb(ok ? '✓ Perfect spelling!' : '✗ Correct spelling: ' + word, ok ? 'ok' : 'err');
+  updateStats();
+  setTimeout(() => { cur++; render(); }, ok ? 1200 : 2200);
+}
+
+function giveHint(word) {
+  setFb('Hint: ' + word.slice(0, Math.ceil(word.length / 2)) + '...', '');
+}
+
+// ─── FLASH MODE ───
+function renderFlash(w) {
+  const qa = document.getElementById('quiz-area');
+  qa.innerHTML = `
+    <div class="card" id="flash-card" style="cursor:pointer" onclick="flipFlash()">
+      <div class="word-en">${w.w}</div>
+      <div class="word-meta">
+        <span class="word-pos">${w.pos}</span>
+        <span class="word-phonetic">${w.ph}</span>
+      </div>
+      <div id="flash-back" style="display:none;width:100%;text-align:center">
+        <div style="width:100%;height:1px;background:rgba(255,255,255,0.07);margin:14px 0"></div>
+        <div class="word-ja">${w.ja}</div>
+        <p class="word-example">${w.ex}</p>
+      </div>
+      <span class="tap-hint" id="flip-hint">Tap to reveal meaning</span>
+    </div>`;
+
+  document.getElementById('btn-area').innerHTML = `
+    <button class="btn" onclick="skipWord()">Skip →</button>`;
+}
+
+function flipFlash() {
+  if (revealed) return;
+  revealed = true;
+  document.getElementById('flash-back').style.display = 'block';
+  document.getElementById('flip-hint').style.display = 'none';
+  document.getElementById('btn-area').innerHTML = `
+    <button class="btn red-btn" onclick="markFlash(false)">✗ Didn't know</button>
+    <button class="btn green-btn" onclick="markFlash(true)">✓ Got it</button>`;
+}
+
+function markFlash(ok) {
+  total++;
+  if (ok) { correct++; streak++; } else { streak = 0; }
+  updateStats();
+  cur++; render();
+}
+
+function skipWord() { cur++; render(); }
+
+// ─── COMPLETE SCREEN ───
+function showComplete() {
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  const emoji = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="complete">
+      <div class="complete-emoji">${emoji}</div>
+      <h2>Round Complete!</h2>
+      <p>You answered <strong>${total}</strong> questions with <strong>${correct}</strong> correct.</p>
+      <div class="score-big">${pct}%</div>
+      <p style="margin-top:8px;font-size:13px">accuracy this round</p>
+    </div>`;
+  document.getElementById('btn-area').innerHTML = `
+    <button class="btn primary" onclick="restartAll()">Start New Round</button>`;
+  setFb('', '');
+}
+
+function restartAll() {
+  queue = shuffle(WORDS); cur = 0;
+  total = 0; correct = 0; streak = 0;
+  answered = false; revealed = false;
+  updateStats();
+  render();
+}
+
+// ─── INIT ───
+queue = shuffle(WORDS);
+render();
+</script>
+</body>
+</html>
